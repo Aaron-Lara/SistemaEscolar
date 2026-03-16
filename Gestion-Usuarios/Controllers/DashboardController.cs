@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Gestion_Usuarios.Controllers
 {
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [Authorize]
     public class DashboardController : Controller
     {

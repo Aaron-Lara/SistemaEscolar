@@ -20,10 +20,8 @@ namespace Gestion_Usuarios.Models.Tramites
 
         public DateTime? fecha_validacion { get; set; }
 
-        // Este es el nombre del archivo guardado en el servidor (ej: "solicitud_1_acta.pdf")
         public string? nombre_archivo_fisico { get; set; }
 
-        // Propiedades de navegación para facilitar las consultas LINQ
         [ForeignKey("id_solicitud")]
         public virtual Solicitud? Solicitud { get; set; }
 

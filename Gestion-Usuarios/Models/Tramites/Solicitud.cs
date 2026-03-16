@@ -23,13 +23,11 @@ namespace Gestion_Usuarios.Models.Tramites
 
         public string? tramites_solicitud_observaciones { get; set; }
 
-        // Mantenemos estos para guardar el grado/grupo al momento de la solicitud
         [NotMapped]
         public int grado_solicitud { get; set; }
 
         [NotMapped]
         public string grupo_solicitud { get; set; }
-        // Relación con el catálogo (Para saber qué trámite es: Constancia, Titulación, etc.)
         [ForeignKey("id_tramite")]
         public virtual Cat_Tramites? Categoria { get; set; }
     }

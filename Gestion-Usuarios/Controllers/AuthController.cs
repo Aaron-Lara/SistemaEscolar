@@ -80,17 +80,22 @@ namespace Gestion_Usuarios.Controllers
 			user.management_user_LastLoginDate = DateTime.Now;
 			_context.SaveChanges();
 
-			var claims = new List<Claim>
+            var dbRole = _context.ManagementRoles
+			.FirstOrDefault(r => r.management_role_ID == user.management_user_RoleID);
+
+            string finalRole = dbRole?.management_role_Name ?? "STUDENT";
+            var claims = new List<Claim>
 			{
 				new Claim(ClaimTypes.NameIdentifier, user.management_user_ID.ToString()),
-				new Claim(ClaimTypes.Name, user.management_user_Username)
-			};
+				new Claim(ClaimTypes.Name, user.management_user_Username),
+                new Claim(ClaimTypes.Role, finalRole)
+            };
 
 			if (!string.IsNullOrEmpty(user.management_user_Email))
 				claims.Add(new Claim(ClaimTypes.Email, user.management_user_Email));
 
 			// Add a default role claim if needed (roles not stored in DB yet)
-			claims.Add(new Claim(ClaimTypes.Role, "Student"));
+			// claims.Add(new Claim(ClaimTypes.Role, "Student"));
 
 			var identity = new ClaimsIdentity(
 				claims,
@@ -103,7 +108,6 @@ namespace Gestion_Usuarios.Controllers
 			// Redirect to Home index (user wants to land on Home first)
 			return RedirectToAction("Index", "Home");
 		}
-
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> Register(RegisterViewModel model)
@@ -185,5 +189,10 @@ namespace Gestion_Usuarios.Controllers
 			var bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
 			return Convert.ToBase64String(bytes);
 		}
-	}
+        [HttpGet]
+        public IActionResult AccesoDenegado()
+        {
+            return View();
+        }
+    }
 }

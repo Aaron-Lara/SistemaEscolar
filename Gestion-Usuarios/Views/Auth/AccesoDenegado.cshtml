@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Acceso Restringido";
+    Layout = "_Layout";
+}
+
+<div class="container d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+    <div class="text-center shadow-lg p-5 bg-white rounded-4" style="max-width: 500px;">
+        <div class="mb-4">
+            <i class="bi bi-shield-lock-fill text-danger" style="font-size: 6rem;"></i>
+        </div>
+        <h1 class="fw-bold text-dark">¡Alto ahí!</h1>
+        <p class="text-muted fs-5">
+            Lo sentimos, pero no tienes los permisos necesarios para acceder a esta sección del sistema.
+        </p>
+        <hr class="my-4">
+        <div class="d-grid gap-2">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-dark btn-lg shadow-sm">
+                <i class="bi bi-house-door me-2"></i>Volver al Inicio
+            </a>
+            <p class="small text-secondary mt-3">
+                Si crees que esto es un error, contacta al administrador de TI.
+            </p>
+        </div>
+    </div>
+</div>

@@ -33,7 +33,6 @@
                 {
                     @foreach (var item in Model)
                     {
-                        // Verificamos si el trámite general está en estatus rechazado
                         bool tieneRechazos = item.Estatus.Equals("Rechazado", StringComparison.OrdinalIgnoreCase);
 
                         <tr>
@@ -165,126 +164,115 @@
             if (btn) {
                 const data = btn.dataset;
 
-                // Configuramos datos básicos en el modal (que crearemos en el siguiente paso)
                 const modalTitulo = document.getElementById('modalTitulo');
                 if(modalTitulo) modalTitulo.innerText = `Detalle de Trámite: ${data.tipo}`;
 
-                // Esta función la crearemos en el siguiente paso para traer los archivos
                 cargarDetalleSubsanacion(data.id, data.archivopath, data.idTramite);
 
-                // Mostramos el modal (usaremos el ID 'modalAlumno')
                 var myModal = new bootstrap.Modal(document.getElementById('modalAlumno'));
                 myModal.show();
             }
         });
-            function cargarDetalleSubsanacion(idSolicitud, folderPath, idTramite) {
-                const lista = document.getElementById('listaDocumentosAlumno');
-                // Mostrar spinner de carga
-                lista.innerHTML = `
-                    <div class="text-center p-5">
-                        <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted small">Cargando requisitos...</p>
-                    </div>`;
+        function cargarDetalleSubsanacion(idSolicitud, folderPath, idTramite) {
+            const lista = document.getElementById('listaDocumentosAlumno');
+            lista.innerHTML = `
+                <div class="text-center p-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted small">Cargando requisitos...</p>
+                </div>`;
 
-                const url = `/Tramites/ObtenerDetalleRequisitos?folderName=${encodeURIComponent(folderPath)}&idSolicitud=${idSolicitud}&idTramite=${idTramite}`;
+            const url = `/Tramites/ObtenerDetalleRequisitos?idSolicitud=${idSolicitud}`;
 
-                fetch(url)
-                    .then(response => {
-                        if (!response.ok) throw new Error('Error en la respuesta del servidor');
-                        return response.json();
-                    })
-                    .then(requisitos => {
-                        lista.innerHTML = ""; // Limpiar spinner
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) throw new Error('Error en la respuesta del servidor');
+                    return response.json();
+                })
+                .then(requisitos => {
+                    lista.innerHTML = ""; 
+                    console.log("Requisitos recibidos:", requisitos); 
 
-                        if (requisitos.length === 0) {
-                            lista.innerHTML = '<div class="alert alert-info small">No hay requisitos registrados para este trámite.</div>';
-                            return;
-                        }
+                    if (requisitos.length === 0) {
+                        lista.innerHTML = '<div class="alert alert-info small">No hay requisitos registrados.</div>';
+                        return;
+                    }
+        requisitos.forEach(req => {
+            const idReq = req.idRequisito || req.IdRequisito;
+            const nombre = req.nombreRequisito || req.NombreRequisito || "Documento";
+            const estatus = req.estatus || req.Estatus || "Pendiente";
 
-                        requisitos.forEach(req => {
-                            const idReq = req.idRequisito;
-                            const nombre = req.nombreRequisito || "Documento sin nombre";
-                            const estatus = req.estatus || "Pendiente";
-                            const archivoFisico = req.nombreArchivoFisico;
+            const archivoFisico = req.nombreArchivoFisico || req.NombreArchivoFisico || "";
 
-                            const esRechazado = estatus === "Rechazado";
-                            const esAprobado = estatus === "Aprobado";
+            const tieneArchivo = archivoFisico !== null && archivoFisico !== "" && archivoFisico !== "null";
 
-                            let claseBorde = "border-secondary";
-                            let claseFondo = "bg-white";
-                            let claseBadge = "bg-secondary";
+            const esRechazado = estatus.toLowerCase() === "rechazado";
+            const esAprobado = estatus.toLowerCase() === "aprobado";
 
-                            if (esAprobado) {
-                                claseBorde = "border-success";
-                                claseFondo = "bg-success-subtle";
-                                claseBadge = "bg-success";
-                            } else if (esRechazado) {
-                                claseBorde = "border-danger";
-                                claseFondo = "bg-danger-subtle";
-                                claseBadge = "bg-danger";
-                            }
+            let claseBadge = "bg-secondary";
+            let claseBorde = "border-secondary";
+            if (esAprobado) { claseBadge = "bg-success"; claseBorde = "border-success"; }
+            if (esRechazado) { claseBadge = "bg-danger"; claseBorde = "border-danger"; }
 
-                            const item = document.createElement('div');
-                            item.className = `card mb-2 shadow-sm ${claseBorde} ${claseFondo}`;
-                            item.style.borderLeft = "5px solid";
+            const item = document.createElement('div');
+            item.className = `card mb-2 shadow-sm ${claseBorde}`;
+            item.style.borderLeft = "5px solid";
 
-                            item.innerHTML = `
-                                <div class="card-body p-2">
-                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <span class="small fw-bold text-truncate" style="max-width: 75%;" title="${nombre}">
-                                            ${nombre}
-                                        </span>
-                                        <span class="badge ${claseBadge}" style="font-size: 0.6rem;">
-                                            ${estatus.toUpperCase()}
-                                        </span>
-                                    </div>
+            item.innerHTML = `
+                <div class="card-body p-2">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="small fw-bold text-truncate" style="max-width: 75%;">${nombre}</span>
+                        <span class="badge ${claseBadge}" style="font-size: 0.6rem;">
+                            ${estatus.toUpperCase()}
+                        </span>
+                    </div>
 
-                                    <div class="d-flex gap-2">
-                                       <button type="button" class="btn btn-dark btn-sm flex-grow-1"
-                                           onclick="verArchivoAlumno('${folderPath}', '${archivoFisico}', '${nombre}')"
-                                           ${(!archivoFisico || archivoFisico === 'null') ? 'disabled' : ''}>
-                                           ${archivoFisico ? 'Ver actual' : 'Sin archivo (Físico)'}
-                                       </button>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-dark btn-sm flex-grow-1"
+                            onclick="verArchivoAlumno('${folderPath}', '${archivoFisico}', '${nombre}')"
+                            ${!tieneArchivo ? 'disabled' : ''}>
+                            ${tieneArchivo ? 'Ver actual' : 'Sin archivo'}
+                        </button>
 
+                        ${esRechazado ? `
+                            <button type="button" class="btn btn-primary btn-sm" style="font-size: 0.7rem;"
+                                onclick="document.getElementById('input_${idReq}').click()">
+                                &#10227; Reemplazar
+                            </button>
+                            <input type="file" id="input_${idReq}" class="d-none" accept="application/pdf"
+                                   onchange="subirCorreccion(this, ${idSolicitud}, ${idReq}, '${folderPath}')">
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            lista.appendChild(item);
+        });
+                })
+                .catch(err => {
+                    console.error("Error al cargar detalle:", err);
+                    lista.innerHTML = `<div class="alert alert-danger p-3 small">Error al conectar con el servidor.</div>`;
+                });
+        }
+        function verArchivoAlumno(folderPath, archivoFisico, nombre) {
+            if (!archivoFisico || archivoFisico === "null" || archivoFisico === "") return;
 
-                                        ${esRechazado ? `
-                                            <button type="button" class="btn btn-primary btn-sm" style="font-size: 0.7rem;"
-                                                onclick="document.getElementById('input_${idReq}').click()">
-                                                &#10227; Reemplazar
-                                            </button>
-                                            <input type="file" id="input_${idReq}" class="d-none" accept="application/pdf"
-                                                   onchange="subirCorreccion(this, ${idSolicitud}, ${idReq}, '${folderPath}')">
-                                        ` : ''}
-                                    </div>
-                                </div>
-                            `;
-                            lista.appendChild(item);
-                        });
-                    })
-                    .catch(err => {
-                        console.error("Error al cargar detalle:", err);
-                        lista.innerHTML = `<div class="alert alert-danger p-3 small">No se pudieron cargar los documentos.</div>`;
-                    });
+            let path = folderPath.replace(/\\/g, '/');
+            if (!path.includes('/Carpetas_ZIP/')) {
+                path = path.replace('Carpetas_ZIP', '/Carpetas_ZIP/');
             }
+            const url = `/uploads/tramites/${path}/${archivoFisico}`.replace(/\/+/g, '/');
 
-        function verArchivoAlumno(folder, archivo, nombre) {
-            const container = document.getElementById('pdfContainerAlumno');
+            console.log("Ruta Reconstruida:", url);
+
             document.getElementById('nombreDocActivo').innerText = nombre;
+            const container = document.getElementById('pdfContainerAlumno');
 
-            if (archivo && archivo !== "null") {
-                // Agregamos ?v= al final para obligar al navegador a cargar el archivo nuevo
-                const url = `/uploads/tramites/${folder}/${archivo}?v=${new Date().getTime()}#toolbar=0`;
-                container.innerHTML = `<embed src="${url}" type="application/pdf" width="100%" height="100%" />`;
-            } else {
-                container.innerHTML = `<div class="h-100 d-flex align-items-center justify-content-center text-white p-4 text-center">Sin archivo digital</div>`;
-            }
+            container.innerHTML = `<iframe src="${url}?v=${new Date().getTime()}" style="width:100%; height:100%; border:none;"></iframe>`;
         }
         function subirCorreccion(input, idSolicitud, idRequisito, folderPath) {
             if (!input.files || input.files.length === 0) return;
 
             const archivo = input.files[0];
 
-            // Validación básica
             if (archivo.type !== "application/pdf") {
                 alert("Solo se permiten archivos PDF.");
                 input.value = "";
@@ -292,8 +280,6 @@
             }
 
             const formData = new FormData();
-            // --- IMPORTANTE: Nombres exactos del Controlador ---
-            // Usamos idRequisito como el ID del detalle porque es el que identifica la fila
             formData.append("idDetalle", idRequisito)
             formData.append("idSolicitud", idSolicitud);;
             formData.append("archivoNuevo", archivo);

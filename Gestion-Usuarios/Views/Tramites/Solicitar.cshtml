@@ -96,25 +96,21 @@
                     console.log("Datos recibidos para procesar:", data);
 
                     if (data.success) {
-                        // Usamos una validación que acepte tanto minúsculas como mayúsculas
                         const nombreFinal = data.nombre || data.Nombre || "--";
                         const matriculaFinal = data.matricula || data.Matricula || "--";
                         const gradoFinal = data.grado || data.Grado || "9";
                         const grupoFinal = data.grupo || data.Grupo || "A";
 
-                        // Pintamos en el HTML
                         document.getElementById("nombreAlumno").innerText = nombreFinal;
                         document.getElementById("matriculaAlumno").innerText = matriculaFinal;
                         document.getElementById("gradoAlumno").innerText = gradoFinal;
                         document.getElementById("grupoAlumno").innerText = grupoFinal;
 
-                        // Sincronizamos el input oculto del formulario
                         const hiddenInput = document.getElementById("hiddenMatricula");
                         if (hiddenInput) {
                             hiddenInput.value = matriculaFinal;
                         }
 
-                        // Cambiamos visibilidad de los contenedores
                         document.getElementById("infoAlumno").style.display = "block";
                         document.getElementById("infoAlumnoCargando").style.display = "none";
 
@@ -142,10 +138,8 @@
                 return;
             }
 
-            // Mostrar spinner de carga interna
             contenedor.innerHTML = '<div class="text-center p-5 col-12"><div class="spinner-border text-primary"></div><p>Consultando requisitos...</p></div>';
 
-            // Llamada al nuevo método del controlador
             fetch(`/Tramites/ObtenerRequisitosJson?id=${id}`)
                 .then(res => res.json())
                 .then(requisitos => {
@@ -199,7 +193,6 @@
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    // --- AQUÍ ACTIVAMOS EL MODAL QUE MOVIMOS ---
                     var modalExito = new bootstrap.Modal(document.getElementById('modalExito'));
                     modalExito.show();
                 } else {
