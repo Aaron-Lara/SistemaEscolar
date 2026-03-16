@@ -1,0 +1,39 @@
+﻿.card-hover {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background-color: #ffffff;
+}
+
+    .card-hover:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+
+.btn {
+    border-radius: 8px;
+}
+
+h1 {
+    color: #343a40;
+}
+/* Estilo para el botón de salida inferior */
+.btn-outline-danger {
+    transition: all 0.3s ease;
+    background-color: transparent;
+}
+
+    .btn-outline-danger:hover {
+        background-color: #dc3545;
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3) !important;
+    }
+
+/* Efecto suave para las tarjetas */
+.card-hover {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+    .card-hover:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+    }

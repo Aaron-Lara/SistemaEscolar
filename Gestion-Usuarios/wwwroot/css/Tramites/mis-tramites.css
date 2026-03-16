@@ -1,0 +1,62 @@
+﻿/* Agrega esto al final de mis-tramites.css */
+
+.cursor-pointer {
+    cursor: pointer !important;
+    user-select: none;
+    position: relative;
+    padding-right: 30px !important;
+}
+
+    /* Flechas Unicode ⇅ para evitar dependencias de lib */
+    .cursor-pointer::after {
+        content: ' ⇅';
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.5); /* Blanco para el header dark */
+        position: absolute;
+        right: 10px;
+    }
+
+.table-dark th.cursor-pointer:hover {
+    background-color: #495057 !important;
+    color: #ffffff !important;
+}
+.btn-corregir {
+    background-color: #ffc107;
+    border-color: #ffc107;
+    color: #000;
+    font-weight: bold;
+    animation: pulse-yellow 2s infinite;
+}
+
+@keyframes pulse-yellow {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.7);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(255, 193, 7, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 193, 7, 0);
+    }
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+/* Evita que los elementos se amontonen */
+.container .d-flex {
+    flex-wrap: nowrap !important;
+}
+
+#filtroManual:focus {
+    box-shadow: none;
+    border-color: #ced4da;
+    background-color: #f8f9fa;
+}
+
+/* Ocultar los originales de DataTables por si acaso */
+.dataTables_filter, .dataTables_length {
+    display: none !important;
+}

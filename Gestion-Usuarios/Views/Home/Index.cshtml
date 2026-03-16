@@ -1,0 +1,126 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="display-6">Panel principal</h1>
+            <p class="text-muted">Selecciona un módulo para comenzar</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-sm-6 col-md-4">
+            <a class="text-decoration-none" asp-controller="Dashboard" asp-action="Index">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="me-3 display-6 text-primary"><i class="fa-solid fa-user-shield"></i></div>
+                            <div>
+                                <h5 class="card-title mb-0">Gestión de Usuarios</h5>
+                                <small class="text-muted">Administrar cuentas y permisos</small>
+                            </div>
+                        </div>
+                        <div class="mt-auto">
+                            <span class="badge bg-primary">Abrir módulo</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-4">
+            <a class="text-decoration-none" asp-controller="Tramites" asp-action="Index">
+                <div class="card h-100 shadow-sm border-0 card-hover" style="transition: transform 0.2s; border-left: 5px solid #198754 !important;">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="me-3 display-6 text-success">
+                                <i class="fa-solid fa-file-circle-check"></i>
+                            </div>
+                            <div>
+                                <h5 class="card-title mb-0 text-dark">Trámites Escolares</h5>
+                                <small class="text-muted">Títulos y Certificados</small>
+                            </div>
+                        </div>
+                        <div class="mt-auto">
+                            <span class="badge bg-success">Abrir módulo</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Alumnos -->
+        <div class="col-12 col-sm-6 col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-3 display-6 text-info"><i class="fa-solid fa-book-open"></i></div>
+                        <div>
+                            <h5 class="card-title mb-0">Modulo 3</h5>
+                            <small class="text-muted">(Vacío por ahora)</small>
+                        </div>
+                    </div>
+                    <div class="mt-auto">
+                        <span class="badge bg-info text-dark">Próximamente</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Docentes -->
+        <div class="col-12 col-sm-6 col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-3 display-6 text-success"><i class="fa-solid fa-chalkboard-teacher"></i></div>
+                        <div>
+                            <h5 class="card-title mb-0">Modulo 4</h5>
+                            <small class="text-muted">(Vacío por ahora)</small>
+                        </div>
+                    </div>
+                    <div class="mt-auto">
+                        <span class="badge bg-success">Próximamente</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Históricos -->
+        <div class="col-12 col-sm-6 col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-3 display-6 text-warning"><i class="fa-solid fa-archive"></i></div>
+                        <div>
+                            <h5 class="card-title mb-0">Modulo 5</h5>
+                            <small class="text-muted">(Vacío por ahora)</small>
+                        </div>
+                    </div>
+                    <div class="mt-auto">
+                        <span class="badge bg-warning text-dark">Próximamente</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Otros módulos placeholder -->
+        <div class="col-12 col-sm-6 col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-3 display-6 text-muted"><i class="fa-solid fa-ellipsis-h"></i></div>
+                        <div>
+                            <h5 class="card-title mb-0">Otros</h5>
+                            <small class="text-muted">Reservado</small>
+                        </div>
+                    </div>
+                    <div class="mt-auto">
+                        <span class="badge bg-secondary">—</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

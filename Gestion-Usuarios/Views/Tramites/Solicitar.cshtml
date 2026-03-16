@@ -1,0 +1,220 @@
+﻿@{
+    ViewData["Title"] = "Nueva Solicitud";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Tramites/solicitar.css" />
+}
+
+<div class="container solicitud-container">
+    <div class="card step-card shadow-sm p-4 mb-4">
+        <h2 class="fw-bold text-center mb-4 text-primary">Información del Solicitante</h2>
+
+        <div id="infoAlumnoCargando" class="text-center">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p>Obteniendo tus datos académicos...</p>
+        </div>
+
+        <div id="infoAlumno" class="mt-2 p-4 bg-white border rounded-3 shadow-sm" style="display:none;">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-1 text-muted small uppercase fw-bold">Nombre Completo</p>
+                    <p id="nombreAlumno" class="h5 fw-bold text-dark">--</p>
+                </div>
+                <div class="col-md-3">
+                    <p class="mb-1 text-muted small uppercase fw-bold">Matrícula</p>
+                    <p id="matriculaAlumno" class="h5">--</p>
+                </div>
+                <div class="col-md-3">
+                    <p class="mb-1 text-muted small uppercase fw-bold">Grado y Grupo</p>
+                    <p class="h5"><span id="gradoAlumno">--</span>° "<span id="grupoAlumno">--</span>"</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="GuardarSolicitud" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="tramites_solicitud_matricula" id="hiddenMatricula" />
+
+        <div class="card shadow-sm p-4">
+            <div class="mb-4">
+                <label class="form-label fw-bold">Selecciona el Tipo de Trámite:</label>
+                <select class="form-select form-select-lg" id="selectTipo" name="id_tramite" required onchange="cargarRequisitosDinamicos()">
+                    <option value="">Selecciona una opción...</option>
+                    <option value="1">Trámite de Título</option>
+                    <option value="2">Certificación de Estudios</option>
+                    <option value="3">Cursos de Extensión / Actualización</option>
+                    <option value="4">Cursos Empresariales</option>
+                    <option value="5">Cursos Regulares de Capacitación</option>
+                    <option value="6">Inscripción a Bachillerato</option>
+                    <option value="7">Reconocimiento de Competencia</option>
+                </select>
+            </div>
+
+            <div id="contenedorRequisitos" class="row g-3">
+                <div class="col-12 text-center text-muted py-5" id="msgAyuda">
+                    <i class="bi bi-info-circle d-block mb-2" style="font-size: 2rem;"></i>
+                    Selecciona un tipo de trámite para ver los requisitos.
+                </div>
+            </div>
+
+            <button type="submit" id="btnEnviar" class="btn btn-success w-100 fw-bold py-3 mt-4 shadow-sm" style="display:none;">
+                <span id="textBtn"><i class="bi bi-cloud-upload-fill"></i> Solicitar trámite</span>
+                <span id="spinnerBtn" style="display:none;"><span class="spinner-border spinner-border-sm"></span> Subiendo archivos...</span>
+            </button>
+        </div>
+    </form>
+</div>
+<div class="modal fade" id="modalExito" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-success text-white py-3">
+                <h5 class="modal-title fw-bold">¡Solicitud Procesada!</h5>
+            </div>
+            <div class="modal-body text-center p-5">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+                <h3 class="fw-bold mt-4">¡Todo listo!</h3>
+                <p class="text-muted fs-5">Tu trámite ha sido registrado con éxito en el sistema.</p>
+
+                <div class="d-grid gap-3 mt-4">
+                    <a asp-action="MisTramites" class="btn btn-primary btn-lg rounded-pill fw-bold">
+                        Ver mi historial ahora
+                    </a>
+                    <a asp-action="Inicio" class="btn btn-link text-muted">Regresar al inicio</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            fetch('/Tramites/ValidarMatricula')
+                .then(r => r.json())
+                .then(data => {
+                    console.log("Datos recibidos para procesar:", data);
+
+                    if (data.success) {
+                        // Usamos una validación que acepte tanto minúsculas como mayúsculas
+                        const nombreFinal = data.nombre || data.Nombre || "--";
+                        const matriculaFinal = data.matricula || data.Matricula || "--";
+                        const gradoFinal = data.grado || data.Grado || "9";
+                        const grupoFinal = data.grupo || data.Grupo || "A";
+
+                        // Pintamos en el HTML
+                        document.getElementById("nombreAlumno").innerText = nombreFinal;
+                        document.getElementById("matriculaAlumno").innerText = matriculaFinal;
+                        document.getElementById("gradoAlumno").innerText = gradoFinal;
+                        document.getElementById("grupoAlumno").innerText = grupoFinal;
+
+                        // Sincronizamos el input oculto del formulario
+                        const hiddenInput = document.getElementById("hiddenMatricula");
+                        if (hiddenInput) {
+                            hiddenInput.value = matriculaFinal;
+                        }
+
+                        // Cambiamos visibilidad de los contenedores
+                        document.getElementById("infoAlumno").style.display = "block";
+                        document.getElementById("infoAlumnoCargando").style.display = "none";
+
+                        console.log("¡Interfaz actualizada con éxito!");
+                    } else {
+                        console.error("Error reportado por el servidor:", data.message);
+                        document.getElementById("infoAlumnoCargando").innerHTML =
+                            `<div class="alert alert-danger">${data.message}</div>`;
+                    }
+                })
+                .catch(error => {
+                    console.error("Error crítico en la petición:", error);
+                    document.getElementById("infoAlumnoCargando").innerText = "Error al conectar con el servidor.";
+                });
+        });
+
+        function cargarRequisitosDinamicos() {
+            const id = document.getElementById("selectTipo").value;
+            const contenedor = document.getElementById("contenedorRequisitos");
+            const btnEnviar = document.getElementById("btnEnviar");
+
+            if (!id) {
+                contenedor.innerHTML = '<div class="col-12 text-center text-muted py-5">Selecciona un trámite.</div>';
+                btnEnviar.style.display = "none";
+                return;
+            }
+
+            // Mostrar spinner de carga interna
+            contenedor.innerHTML = '<div class="text-center p-5 col-12"><div class="spinner-border text-primary"></div><p>Consultando requisitos...</p></div>';
+
+            // Llamada al nuevo método del controlador
+            fetch(`/Tramites/ObtenerRequisitosJson?id=${id}`)
+                .then(res => res.json())
+                .then(requisitos => {
+                    let html = '<h6 class="fw-bold text-secondary border-bottom pb-2 mb-3 col-12">Adjuntar Documentación (Solo PDF):</h6>';
+
+                    if (requisitos.length === 0) {
+                        html = '<div class="alert alert-warning col-12">No se encontraron requisitos para este trámite en la base de datos.</div>';
+                        btnEnviar.style.display = "none";
+                    } else {
+                        requisitos.forEach(req => {
+                            const esFoto = req.nombre_documento.toLowerCase().includes("foto");
+
+                            html += `
+                                <div class="col-md-6 mb-3">
+                                    <label class="small fw-bold text-dark d-block mb-1">${req.nombre_documento}</label>
+                                    ${esFoto ? `
+                                        <div class="alert alert-secondary py-1 px-2 m-0 small border-0">
+                                            <i class="bi bi-camera-fill"></i> Entrega física en Servicios Escolares
+                                        </div>
+                                    ` : `
+                                        <input type="file" name="archivos" class="form-control form-control-sm" accept=".pdf" required>
+                                    `}
+                                </div>
+                            `;
+                        });
+                        btnEnviar.style.display = "block";
+                    }
+                    contenedor.innerHTML = html;
+                })
+                .catch(err => {
+                    contenedor.innerHTML = '<div class="alert alert-danger col-12">Error al cargar requisitos.</div>';
+                });
+        }
+        document.querySelector("form").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const btn = document.getElementById("btnEnviar");
+            const textBtn = document.getElementById("textBtn");
+            const spinnerBtn = document.getElementById("spinnerBtn");
+
+            btn.disabled = true;
+            textBtn.style.display = "none";
+            spinnerBtn.style.display = "inline-block";
+
+            const formData = new FormData(this);
+
+            fetch(this.action, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // --- AQUÍ ACTIVAMOS EL MODAL QUE MOVIMOS ---
+                    var modalExito = new bootstrap.Modal(document.getElementById('modalExito'));
+                    modalExito.show();
+                } else {
+                    alert("Error: " + data.message);
+                    btn.disabled = false;
+                    textBtn.style.display = "inline-block";
+                    spinnerBtn.style.display = "none";
+                }
+            })
+            .catch(err => {
+                console.error("Error:", err);
+                btn.disabled = false;
+                textBtn.style.display = "inline-block";
+                spinnerBtn.style.display = "none";
+            });
+        });
+    </script>
+}

@@ -1,0 +1,330 @@
+﻿/* 1. ESTRUCTURA GENERAL Y TABLA */
+.admin-container {
+    max-width: 1200px;
+    margin: 40px auto;
+}
+
+.table-admin {
+    box-shadow: 0 0 20px rgba(0,0,0,0.08);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Ordenamiento de tabla (Flechas) */
+.cursor-pointer {
+    cursor: pointer !important;
+    user-select: none;
+    position: relative;
+    padding-right: 30px !important;
+}
+
+    .cursor-pointer::after {
+        content: ' ⇅';
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.4);
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+.table-dark th.cursor-pointer:hover {
+    background-color: #495057 !important;
+}
+
+    .table-dark th.cursor-pointer:hover::after {
+        color: #fff;
+    }
+
+/* 2. DISEÑO DEL VISOR PDF */
+#pdfContainer {
+    background: #343a40 !important;
+    overflow: hidden; /* Evita scrolls dobles */
+    border-radius: 0 0 4px 0; /* Solo redondeamos las esquinas de abajo */
+}
+
+/* Forzar que el PDF ocupe el 100% real */
+#pdfViewer {
+    width: 100% !important;
+    height: 100% !important;
+    border: none;
+}
+.shadow-inner {
+    box-shadow: inset 0 4px 10px rgba(0,0,0,0.3);
+}
+/* 3. LISTA DE DOCUMENTOS (SISTEMA DE SWIPE) */
+.doc-item-wrapper {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 10px;
+    background-color: #212529; /* Fondo donde aparecen botones aceptar/rechazar */
+    border-radius: 8px;
+    height: 55px;
+}
+
+.doc-content {
+    position: relative;
+    z-index: 2;
+    background: white;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+}
+
+    /* El desplazamiento para mostrar botones */
+    .doc-content.swiped {
+        transform: translateX(-145px);
+    }
+
+/* Contenedor de botones ocultos (Aceptar/Rechazar/Cerrar) */
+.doc-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 145px;
+    height: 100%;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    padding-right: 8px;
+}
+
+    /* Estilo para los botones de acción con símbolos nativos */
+    .doc-actions .btn {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1rem;
+    }
+
+/* Botón azul disparador */
+.btn-swipe-trigger {
+    min-width: 38px;
+    height: 32px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+/* 4. ESTADOS Y COLORES */
+.bg-aprobado {
+    background-color: #d1e7dd !important;
+    border-left: 6px solid #198754 !important;
+}
+
+.bg-rechazado {
+    background-color: #f8d7da !important;
+    border-left: 6px solid #dc3545 !important;
+}
+.btn-descarga-individual {
+    background-color: #17a2b8; /* Color cian/info */
+    color: white !important;
+    border: none;
+    border-radius: 50px; /* Estilo píldora como tus otros botones */
+    padding: 4px 12px !important;
+    font-size: 0.7rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    transition: background 0.3s;
+}
+
+    .btn-descarga-individual:hover {
+        background-color: #138496;
+        color: white !important;
+    }
+
+.btn-zip {
+    background-color: #17a2b8; /* Color cian/info */
+    color: white !important;
+    border: none;
+    border-radius: 50px; /* Estilo píldora como tus otros botones */
+    padding: 5px 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    transition: background 0.3s;
+}
+
+    .btn-zip:hover {
+        background-color: #138496;
+        color: white !important;
+    }
+
+#modalObservaciones {
+    resize: none;
+    font-size: 0.9rem;
+}
+/* --- 5. AJUSTES DEL FOOTER DINÁMICO --- */
+
+.modal-footer {
+    background-color: #ffffff !important;
+    border-top: 1px solid #dee2e6 !important;
+    padding: 1rem 1.5rem !important;
+    display: flex !important;
+    /* justify-content: space-between se mantiene para separar ZIP | Texto | Botones */
+    justify-content: space-between !important;
+    align-items: center !important;
+    position: relative !important;
+    z-index: 10;
+}
+
+/* Contenedor central de observaciones en el footer */
+#contenedorObservacionesFooter {
+    flex-grow: 1; /* Esto hace que ocupe todo el espacio disponible entre el ZIP y los botones */
+    margin: 0 20px;
+    min-width: 250px;
+}
+
+#modalObservacionesFooter {
+    resize: none;
+    font-size: 0.85rem;
+    border: 2px solid #e9ecef;
+    transition: border-color 0.3s ease;
+}
+
+    #modalObservacionesFooter:focus {
+        border-color: #17a2b8;
+        box-shadow: none;
+    }
+
+/* Texto pequeño de ayuda debajo del textarea */
+.info-pendiente {
+    font-size: 0.75rem;
+    color: #6c757d;
+}
+
+/* --- 6. BOTONES DE ACCIÓN (PÍLDORA Y ESTADOS) --- */
+
+.btn-pill {
+    border-radius: 50px !important;
+    padding: 8px 20px !important; /* Un poco más compacto para el footer */
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+    font-size: 0.8rem !important;
+    border: none !important;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Botón Aceptar */
+.btn-aceptar {
+    background-color: #28a745 !important;
+    color: white !important;
+    box-shadow: 0 4px 6px rgba(40, 167, 69, 0.2);
+}
+
+    .btn-aceptar:hover {
+        background-color: #218838 !important;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 10px rgba(40, 167, 69, 0.3);
+    }
+
+/* Botón Rechazar ACTIVO */
+.btn-rechazar {
+    background-color: #dc3545 !important;
+    color: white !important;
+    box-shadow: 0 4px 6px rgba(220, 53, 69, 0.2);
+    cursor: pointer;
+}
+
+    .btn-rechazar:hover {
+        background-color: #c82333 !important;
+        transform: translateY(-1px);
+    }
+
+/* Botón DESACTIVADO (Estado inicial o cuando no hay texto) */
+.btn-pill.disabled,
+.btn-pill:disabled {
+    background-color: #adb5bd !important; /* Gris */
+    color: #ffffff !important;
+    opacity: 0.6;
+    cursor: not-allowed !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+/* Ajuste para el ZIP en el footer */
+.btn-zip {
+    background-color: #6c757d; /* Un gris neutro o el cian que tenías */
+    color: white !important;
+}
+
+/* --- 7. LIMPIEZA DEL MODAL BODY --- */
+
+.modal-body {
+    /* Reducimos un poco el max-height para dar aire al nuevo footer más alto */
+    max-height: calc(100vh - 250px);
+    overflow-y: auto;
+    background-color: #f8f9fa;
+}
+
+#accionesPendientes {
+    display: flex !important;
+    gap: 10px;
+    align-items: center;
+}
+/* Ajuste para el selector de cantidad de registros */
+.dataTables_length {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    color: #495057;
+}
+
+    .dataTables_length select {
+        width: auto !important; /* Evita que se estire al 100% */
+        display: inline-block;
+        padding: 4px 30px 4px 12px !important;
+        border-radius: 8px !important;
+        border: 1px solid #ced4da !important;
+        background-color: #fff !important;
+    }
+
+/* Mejorar el espaciado de la tabla respecto a los controles */
+#tablaAdmin_wrapper .row:first-child {
+    margin-bottom: 1.5rem;
+    align-items: center;
+}
+
+/* Estilo para la paginación inferior */
+.dataTables_info {
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+.pagination .page-link {
+    padding: 0.5rem 0.75rem;
+    color: #212529;
+    border: 1px solid #dee2e6;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #212529;
+    border-color: #212529;
+    color: white;
+}
+#containerLength .dataTables_length label {
+    margin-bottom: 0;
+}
+
+#containerLength select {
+    width: auto;
+    display: inline-block;
+}

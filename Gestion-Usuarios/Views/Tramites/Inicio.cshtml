@@ -1,0 +1,47 @@
+﻿@{
+    ViewData["Title"] = "Portal de Trámites";
+}
+
+@* Vinculamos el CSS específico para esta vista *@
+@section Styles {
+    <link rel="stylesheet" href="~/css/Tramites/inicio.css" />
+}
+
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold text-dark">Bienvenido al Sistema de Trámites</h1>
+        <p class="text-muted fs-5">Selecciona una de las opciones para continuar con tu proceso escolar.</p>
+    </div>
+
+    <div class="row justify-content-center gap-4 mb-5">
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0 rounded-4 p-4 card-hover">
+                <div class="card-body text-center">
+                    <i class="bi bi-file-earmark-plus-fill text-success mb-3" style="font-size: 3rem;"></i>
+                    <h3 class="fw-bold">Realizar Trámite</h3>
+                    <p class="text-muted small">Genera una nueva solicitud validando tu matrícula.</p>
+                    <a asp-action="Solicitar" class="btn btn-success w-100 py-2 fw-bold mt-3">Ingresar</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0 rounded-4 p-4 card-hover">
+                <div class="card-body text-center">
+                    <i class="bi bi-person-badge-fill text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h3 class="fw-bold">Ver mis Trámites</h3>
+                    <p class="text-muted small">Consulta el historial y retroalimentación de tus solicitudes.</p>
+                    <a asp-action="MisTramites" class="btn btn-primary w-100 py-2 fw-bold mt-3">Consultar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-4 text-center">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-danger w-100 py-2 fw-bold border-2 rounded-3 shadow-sm">
+                <i class="bi bi-box-arrow-left me-2"></i> Salir al Panel Principal
+            </a>
+        </div>
+    </div>
+</div>

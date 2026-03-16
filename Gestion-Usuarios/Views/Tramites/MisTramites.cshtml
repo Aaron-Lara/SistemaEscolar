@@ -1,0 +1,331 @@
+﻿@model IEnumerable<Gestion_Usuarios.Models.Tramites.DetalleSolicitudViewModel>
+
+@{
+    ViewData["Title"] = "Mis Trámites";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Tramites/mis-tramites.css?v=@DateTime.Now.Ticks" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+}
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Historial</h2>
+        <div id="contenedor-buscador-manual" style="width: 280px;"></div>
+        <div id="contenedor-selector-manual" style="text-align: right;"></div>
+        <a asp-action="Inicio" class="btn btn-outline-secondary rounded-pill">Volver</a>
+    </div>
+    <div class="table-responsive shadow-sm rounded-3 border-0">
+        <table class="table table-hover align-middle bg-white mb-0 w-100" id="tablaAlumno">
+            <thead class="table-dark">
+                <tr>
+                    <th class="text-center">Folio</th>
+                    <th class="text-center">Fecha</th>
+                    <th class="text-center">Tipo</th>
+                    <th class="text-center">Estatus</th>
+                    <th class="text-center">Observaciones</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        // Verificamos si el trámite general está en estatus rechazado
+                        bool tieneRechazos = item.Estatus.Equals("Rechazado", StringComparison.OrdinalIgnoreCase);
+
+                        <tr>
+                            <td class="text-center fw-bold text-primary">#@item.Id</td>
+                            <td class="text-center">@item.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-center">@item.Tipo</td>
+                            <td class="text-center">
+                                <span class="badge @(item.Estatus == "Pendiente" ? "bg-warning text-dark" : (item.Estatus == "Aprobado" ? "bg-success" : "bg-danger")) rounded-pill px-3">
+                                    @(tieneRechazos ? "REQUIERE CORRECCIÓN" : item.Estatus)
+                                </span>
+                            </td>
+                            <td class="text-muted small text-center">
+                                @(string.IsNullOrEmpty(item.Observaciones) ? "Sin observaciones" : item.Observaciones)
+                            </td>
+                            <td class="text-center">
+                                <button type="button"
+                                        class="btn btn-sm @(tieneRechazos ? "btn-corregir" : "btn-outline-primary") btn-detalle-alumno"
+                                        data-id="@item.Id"
+                                        data-id-tramite="@item.IdTramite"
+                                        data-tipo="@item.Tipo"
+                                        data-archivopath="@item.ArchivoPath"
+                                        data-estatus="@item.Estatus">
+                                    @if (tieneRechazos)
+                                    {
+                                        <span>&#9888; Corregir</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Ver</span>
+                                    }
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">Aún no has realizado ninguna solicitud.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="modal fade" id="modalAlumno" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-dark text-white">
+                <div>
+                    <h5 class="modal-title fw-bold" id="modalTitulo text-white">Detalle del Trámite</h5>
+                    <small id="modalSubtitulo" class="opacity-75"></small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="d-flex" style="height: 70vh;">
+                    <div class="bg-light border-end" style="width: 350px; overflow-y: auto;">
+                        <div class="p-3 border-bottom bg-white sticky-top">
+                            <h6 class="fw-bold mb-0">Documentos del Trámite</h6>
+                            <small class="text-muted">Revisa o corrige tus archivos</small>
+                        </div>
+                        <div id="listaDocumentosAlumno" class="p-2">
+                        </div>
+                    </div>
+
+                    <div class="flex-grow-1 bg-secondary d-flex flex-column">
+                        <div class="bg-dark text-white p-2 d-flex justify-content-between align-items-center">
+                            <span id="nombreDocActivo" class="small fw-bold px-2">Visor de Documentos</span>
+                        </div>
+                        <div id="pdfContainerAlumno" class="flex-grow-1 position-relative bg-dark">
+                            <div class="h-100 d-flex align-items-center justify-content-center text-white opacity-50">
+                                <div class="text-center">
+                                    <i class="bi bi-file-earmark-pdf" style="font-size: 3rem;"></i>
+                                    <p>Selecciona un documento para visualizarlo</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            const table = $('#tablaAlumno').DataTable({
+                language: { url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' },
+                order: [[1, 'desc']],
+                columnDefs: [{ targets: [4, 5], orderable: false }],
+                pageLength: 5,
+                dom: 't<"d-flex justify-content-between mt-3"ip>'
+            });
+
+            $("#contenedor-buscador-manual").html(`
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white border-end-0 rounded-start-pill">
+                        <i class="bi bi-search text-muted"></i>
+                    </span>
+                    <input type="text" id="filtroManual" class="form-control border-start-0 rounded-end-pill" placeholder="Buscar...">
+                </div>
+            `);
+
+        $("#contenedor-selector-manual").html(`
+            <div class="d-flex align-items-center bg-light border rounded-pill px-3 py-1 shadow-sm">
+                <small class="fw-bold me-2 text-muted text-nowrap">Mostrar</small>
+                <select id="selectorFilasManual" class="form-select form-select-sm border-0 bg-transparent p-0 pe-4" style="box-shadow: none; width: auto; font-size: 0.85rem;">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                </select>
+                <small class="fw-bold ms-1 text-muted text-nowrap">registros</small>
+            </div>
+        `);
+
+            $('#filtroManual').on('keyup', function () { table.search(this.value).draw(); });
+            $('#selectorFilasManual').on('change', function () { table.page.len(this.value).draw(); });
+        });
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('.btn-detalle-alumno');
+            if (btn) {
+                const data = btn.dataset;
+
+                // Configuramos datos básicos en el modal (que crearemos en el siguiente paso)
+                const modalTitulo = document.getElementById('modalTitulo');
+                if(modalTitulo) modalTitulo.innerText = `Detalle de Trámite: ${data.tipo}`;
+
+                // Esta función la crearemos en el siguiente paso para traer los archivos
+                cargarDetalleSubsanacion(data.id, data.archivopath, data.idTramite);
+
+                // Mostramos el modal (usaremos el ID 'modalAlumno')
+                var myModal = new bootstrap.Modal(document.getElementById('modalAlumno'));
+                myModal.show();
+            }
+        });
+            function cargarDetalleSubsanacion(idSolicitud, folderPath, idTramite) {
+                const lista = document.getElementById('listaDocumentosAlumno');
+                // Mostrar spinner de carga
+                lista.innerHTML = `
+                    <div class="text-center p-5">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted small">Cargando requisitos...</p>
+                    </div>`;
+
+                const url = `/Tramites/ObtenerDetalleRequisitos?folderName=${encodeURIComponent(folderPath)}&idSolicitud=${idSolicitud}&idTramite=${idTramite}`;
+
+                fetch(url)
+                    .then(response => {
+                        if (!response.ok) throw new Error('Error en la respuesta del servidor');
+                        return response.json();
+                    })
+                    .then(requisitos => {
+                        lista.innerHTML = ""; // Limpiar spinner
+
+                        if (requisitos.length === 0) {
+                            lista.innerHTML = '<div class="alert alert-info small">No hay requisitos registrados para este trámite.</div>';
+                            return;
+                        }
+
+                        requisitos.forEach(req => {
+                            const idReq = req.idRequisito;
+                            const nombre = req.nombreRequisito || "Documento sin nombre";
+                            const estatus = req.estatus || "Pendiente";
+                            const archivoFisico = req.nombreArchivoFisico;
+
+                            const esRechazado = estatus === "Rechazado";
+                            const esAprobado = estatus === "Aprobado";
+
+                            let claseBorde = "border-secondary";
+                            let claseFondo = "bg-white";
+                            let claseBadge = "bg-secondary";
+
+                            if (esAprobado) {
+                                claseBorde = "border-success";
+                                claseFondo = "bg-success-subtle";
+                                claseBadge = "bg-success";
+                            } else if (esRechazado) {
+                                claseBorde = "border-danger";
+                                claseFondo = "bg-danger-subtle";
+                                claseBadge = "bg-danger";
+                            }
+
+                            const item = document.createElement('div');
+                            item.className = `card mb-2 shadow-sm ${claseBorde} ${claseFondo}`;
+                            item.style.borderLeft = "5px solid";
+
+                            item.innerHTML = `
+                                <div class="card-body p-2">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <span class="small fw-bold text-truncate" style="max-width: 75%;" title="${nombre}">
+                                            ${nombre}
+                                        </span>
+                                        <span class="badge ${claseBadge}" style="font-size: 0.6rem;">
+                                            ${estatus.toUpperCase()}
+                                        </span>
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                       <button type="button" class="btn btn-dark btn-sm flex-grow-1"
+                                           onclick="verArchivoAlumno('${folderPath}', '${archivoFisico}', '${nombre}')"
+                                           ${(!archivoFisico || archivoFisico === 'null') ? 'disabled' : ''}>
+                                           ${archivoFisico ? 'Ver actual' : 'Sin archivo (Físico)'}
+                                       </button>
+
+
+                                        ${esRechazado ? `
+                                            <button type="button" class="btn btn-primary btn-sm" style="font-size: 0.7rem;"
+                                                onclick="document.getElementById('input_${idReq}').click()">
+                                                &#10227; Reemplazar
+                                            </button>
+                                            <input type="file" id="input_${idReq}" class="d-none" accept="application/pdf"
+                                                   onchange="subirCorreccion(this, ${idSolicitud}, ${idReq}, '${folderPath}')">
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `;
+                            lista.appendChild(item);
+                        });
+                    })
+                    .catch(err => {
+                        console.error("Error al cargar detalle:", err);
+                        lista.innerHTML = `<div class="alert alert-danger p-3 small">No se pudieron cargar los documentos.</div>`;
+                    });
+            }
+
+        function verArchivoAlumno(folder, archivo, nombre) {
+            const container = document.getElementById('pdfContainerAlumno');
+            document.getElementById('nombreDocActivo').innerText = nombre;
+
+            if (archivo && archivo !== "null") {
+                // Agregamos ?v= al final para obligar al navegador a cargar el archivo nuevo
+                const url = `/uploads/tramites/${folder}/${archivo}?v=${new Date().getTime()}#toolbar=0`;
+                container.innerHTML = `<embed src="${url}" type="application/pdf" width="100%" height="100%" />`;
+            } else {
+                container.innerHTML = `<div class="h-100 d-flex align-items-center justify-content-center text-white p-4 text-center">Sin archivo digital</div>`;
+            }
+        }
+        function subirCorreccion(input, idSolicitud, idRequisito, folderPath) {
+            if (!input.files || input.files.length === 0) return;
+
+            const archivo = input.files[0];
+
+            // Validación básica
+            if (archivo.type !== "application/pdf") {
+                alert("Solo se permiten archivos PDF.");
+                input.value = "";
+                return;
+            }
+
+            const formData = new FormData();
+            // --- IMPORTANTE: Nombres exactos del Controlador ---
+            // Usamos idRequisito como el ID del detalle porque es el que identifica la fila
+            formData.append("idDetalle", idRequisito)
+            formData.append("idSolicitud", idSolicitud);;
+            formData.append("archivoNuevo", archivo);
+
+            const btnOriginalText = input.previousElementSibling.innerHTML;
+            input.previousElementSibling.innerHTML = '<span class="spinner-border spinner-border-sm"></span>...';
+            input.previousElementSibling.disabled = true;
+
+            fetch('/Tramites/SubsanarDocumento', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert("¡Documento actualizado!");
+                    const btnDetalle = document.querySelector(`.btn-detalle-alumno[data-id="${idSolicitud}"]`);
+                    const idTramite = btnDetalle.dataset.idTramite;
+                    cargarDetalleSubsanacion(idSolicitud, folderPath, idTramite);
+                } else {
+                    alert("Error: " + data.message);
+                    input.previousElementSibling.innerHTML = btnOriginalText;
+                    input.previousElementSibling.disabled = false;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                input.previousElementSibling.disabled = false;
+            });
+        }
+                document.getElementById('modalAlumno').addEventListener('hidden.bs.modal', function () {
+            location.reload();
+        });
+    </script>
+}
