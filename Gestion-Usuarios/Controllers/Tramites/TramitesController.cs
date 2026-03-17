@@ -97,17 +97,13 @@ namespace Gestion_Usuarios.Controllers
 
                 if (info == null) return BadRequest("No se encontraron datos escolares.");
 
-                string nombreCarpetaMaestra = $"{info.Matricula}_{info.Nombre.Replace(" ", "_")}";
+                string timeStamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                string nombreCarpetaMaestra = $"{info.Matricula}_{info.Nombre.Replace(" ", "_")}_{timeStamp}";
                 string pathMaestra = Path.Combine(_webHostEnvironment.WebRootPath, "uploads", "tramites", nombreCarpetaMaestra);
-
                 string pathZipsRaiz = Path.Combine(pathMaestra, "Carpetas_ZIP");
-                string pathIndividuales = Path.Combine(pathMaestra, "Archivos_Individuales");
 
                 if (!Directory.Exists(pathMaestra)) Directory.CreateDirectory(pathMaestra);
                 if (!Directory.Exists(pathZipsRaiz)) Directory.CreateDirectory(pathZipsRaiz);
-                if (!Directory.Exists(pathIndividuales)) Directory.CreateDirectory(pathIndividuales);
-
-                string fechaHoy = DateTime.Now.ToString("dd-MM-yyyy");
                 string nombreTramite = idTramiteLocal switch
                 {
                     1 => "Tramite_de_Titulo",
@@ -119,8 +115,7 @@ namespace Gestion_Usuarios.Controllers
                     7 => "Reconocimiento_Competencia",
                     _ => "Tramite_General"
                 };
-                string nombreCarpetaTramite = $"{nombreTramite.Replace(" ", "_")}_{fechaHoy}_{DateTime.Now:HHmm}";
-
+                string nombreCarpetaTramite = $"{nombreTramite.Replace(" ", "_")}_{timeStamp}";
                 string folderPathTramite = Path.Combine(pathZipsRaiz, nombreCarpetaTramite);
                 if (!Directory.Exists(folderPathTramite)) Directory.CreateDirectory(folderPathTramite);
 
@@ -155,16 +150,13 @@ namespace Gestion_Usuarios.Controllers
                         string extension = Path.GetExtension(archivoActual.FileName).ToLower();
                         string nombreLimpioReq = req.nombre_documento.Replace(" ", "_").Replace("/", "_");
 
-                        fileNameFinal = $"{nombreLimpioReq}_{fechaHoy}{extension}";
+                        fileNameFinal = $"{nombreLimpioReq}_{timeStamp}{extension}";
 
                         string fullPathTramite = Path.Combine(folderPathTramite, fileNameFinal);
                         using (var stream = new FileStream(fullPathTramite, FileMode.Create))
                         {
                             await archivoActual.CopyToAsync(stream);
                         }
-
-                        string fullPathIndividual = Path.Combine(pathIndividuales, fileNameFinal);
-                        System.IO.File.Copy(fullPathTramite, fullPathIndividual, true);
 
                         indexArchivoActual++;
                     }
@@ -252,7 +244,8 @@ namespace Gestion_Usuarios.Controllers
                     }
                 }
 
-                string nombreZip = $"{tipo.Replace(" ", "_")}_{matricula}.zip";
+                string timeStamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                string nombreZip = $"{tipo.Replace(" ", "_")}_{matricula}_{timeStamp}.zip";
                 return File(memoryStream.ToArray(), "application/zip", nombreZip);
             }
         }
@@ -294,9 +287,9 @@ namespace Gestion_Usuarios.Controllers
                 {
                     return Json(new { success = false, message = "Archivo físico no encontrado", rutaBuscada = path });
                 }
-
+                string timeStampDescarga = DateTime.Now.ToString("yyyyMMdd_HHmmss");
                 string extension = Path.GetExtension(archivoFisico);
-                string nombreDescarga = $"{doc.NombreRequisito.Replace(" ", "_")}_{matricula}{extension}";
+                string nombreDescarga = $"{doc.NombreRequisito.Replace(" ", "_")}_{matricula}_{timeStampDescarga}{extension}";
 
                 var fileBytes = await System.IO.File.ReadAllBytesAsync(path);
 
