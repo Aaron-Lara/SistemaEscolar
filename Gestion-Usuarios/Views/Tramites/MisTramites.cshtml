@@ -6,6 +6,7 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/Tramites/mis-tramites.css?v=@DateTime.Now.Ticks" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
 }
 
@@ -124,6 +125,7 @@
 @section Scripts {
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         $(document).ready(function () {
             const table = $('#tablaAlumno').DataTable({
@@ -273,19 +275,25 @@
 
             const archivo = input.files[0];
 
+            // Validación de PDF con estilo
             if (archivo.type !== "application/pdf") {
-                alert("Solo se permiten archivos PDF.");
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Formato no válido',
+                    text: 'Solo se permiten archivos en formato PDF.',
+                    confirmButtonColor: '#3085d6'
+                });
                 input.value = "";
                 return;
             }
 
             const formData = new FormData();
-            formData.append("idDetalle", idRequisito)
-            formData.append("idSolicitud", idSolicitud);;
+            formData.append("idDetalle", idRequisito);
+            formData.append("idSolicitud", idSolicitud);
             formData.append("archivoNuevo", archivo);
 
             const btnOriginalText = input.previousElementSibling.innerHTML;
-            input.previousElementSibling.innerHTML = '<span class="spinner-border spinner-border-sm"></span>...';
+            input.previousElementSibling.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
             input.previousElementSibling.disabled = true;
 
             fetch('/Tramites/SubsanarDocumento', {
@@ -295,20 +303,38 @@
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    alert("¡Documento actualizado!");
+                    // ÉXITO: Usamos un Toast (alerta pequeña) para no interrumpir tanto
+                    Swal.fire({
+                        icon: 'success',
+                        title: '¡Actualizado!',
+                        text: 'El documento ha sido reemplazado correctamente.',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+
                     const btnDetalle = document.querySelector(`.btn-detalle-alumno[data-id="${idSolicitud}"]`);
                     const idTramite = btnDetalle.dataset.idTramite;
                     cargarDetalleSubsanacion(idSolicitud, folderPath, idTramite);
-                } else {
-                    alert("Error: " + data.message);
-                    input.previousElementSibling.innerHTML = btnOriginalText;
-                    input.previousElementSibling.disabled = false;
-                }
-            })
-            .catch(err => {
-                console.error(err);
+                        } else {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'No se pudo subir',
+                    text: data.message,
+                    confirmButtonColor: '#3085d6'
+                });
+                input.previousElementSibling.innerHTML = btnOriginalText;
                 input.previousElementSibling.disabled = false;
+            }
+        })
+        .catch(err => {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error de Red',
+                text: 'Hubo un problema al conectar con el servidor. Inténtalo de nuevo.',
             });
+            input.previousElementSibling.disabled = false;
+            input.previousElementSibling.innerHTML = btnOriginalText;
+        });
         }
                 document.getElementById('modalAlumno').addEventListener('hidden.bs.modal', function () {
             location.reload();

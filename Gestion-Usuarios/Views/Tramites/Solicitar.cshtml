@@ -4,6 +4,7 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/Tramites/solicitar.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 }
 
 <div class="container solicitud-container">
@@ -88,6 +89,7 @@
 </div>
 
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             fetch('/Tramites/ValidarMatricula')
@@ -121,10 +123,13 @@
                             `<div class="alert alert-danger">${data.message}</div>`;
                     }
                 })
-                .catch(error => {
-                    console.error("Error crítico en la petición:", error);
-                    document.getElementById("infoAlumnoCargando").innerText = "Error al conectar con el servidor.";
-                });
+        .catch(error => {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Error de perfil',
+                text: 'No pudimos obtener tus datos académicos. Por favor, reintenta el acceso.',
+                confirmButtonText: 'Cerrar'
+            });
         });
 
         function cargarRequisitosDinamicos() {
@@ -176,38 +181,78 @@
         document.querySelector("form").addEventListener("submit", function (e) {
             e.preventDefault();
 
+            // 1. Confirmación profesional antes de enviar
+            Swal.fire({
+                title: '¿Confirmar solicitud?',
+                text: "Asegúrate de que todos tus documentos PDF sean legibles.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#198754', // Verde Success
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sí, enviar ahora',
+                cancelButtonText: 'Revisar de nuevo'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    enviarFormulario(this);
+                }
+            });
+        });
+
+        function enviarFormulario(formElement) {
             const btn = document.getElementById("btnEnviar");
             const textBtn = document.getElementById("textBtn");
             const spinnerBtn = document.getElementById("spinnerBtn");
 
+            // Bloquear UI
             btn.disabled = true;
             textBtn.style.display = "none";
             spinnerBtn.style.display = "inline-block";
 
-            const formData = new FormData(this);
+            const formData = new FormData(formElement);
 
-            fetch(this.action, {
+            fetch(formElement.action, {
                 method: 'POST',
                 body: formData
             })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    var modalExito = new bootstrap.Modal(document.getElementById('modalExito'));
-                    modalExito.show();
+                    // ÉXITO: Reemplaza tu modal de Bootstrap
+                    Swal.fire({
+                        title: '¡Solicitud Enviada!',
+                        text: `Tu trámite con Folio #${data.folio} ha sido registrado con éxito.`,
+                        icon: 'success',
+                        confirmButtonText: 'Ir a mis trámites',
+                        allowOutsideClick: false // Obliga a interactuar
+                    }).then(() => {
+                        // Redirección automática al historial
+                        window.location.href = '/Tramites/MisTramites';
+                    });
                 } else {
-                    alert("Error: " + data.message);
-                    btn.disabled = false;
-                    textBtn.style.display = "inline-block";
-                    spinnerBtn.style.display = "none";
+                    // ERROR DE NEGOCIO
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'No se pudo procesar',
+                        text: data.message
+                    });
+                    resetBoton(btn, textBtn, spinnerBtn);
                 }
             })
             .catch(err => {
-                console.error("Error:", err);
-                btn.disabled = false;
-                textBtn.style.display = "inline-block";
-                spinnerBtn.style.display = "none";
+                // ERROR CRÍTICO
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error de conexión',
+                    text: 'Hubo un fallo al subir los archivos. Verifica tu internet e inténtalo de nuevo.'
+                });
+                resetBoton(btn, textBtn, spinnerBtn);
             });
-        });
+        }
+
+        function resetBoton(btn, text, spinner) {
+            btn.disabled = false;
+            text.style.display = "inline-block";
+            spinner.style.display = "none";
+        }
     </script>
 }

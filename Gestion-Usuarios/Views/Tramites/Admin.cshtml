@@ -7,6 +7,7 @@
 @section Styles {
     <link rel="stylesheet" href="~/css/Tramites/admin.css?v=@DateTime.Now.Ticks" />
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 }
 
 <div class="container-fluid mt-4">
@@ -187,6 +188,7 @@
 @section Scripts {
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         let matriculaActiva = "";
                 let tipoActivo = "";
@@ -359,11 +361,30 @@
             }).then(res => {
                 if (res.ok) {
                     capaVisual.classList.remove('swiped');
-
                     capaVisual.classList.remove('bg-aprobado', 'bg-rechazado');
                     capaVisual.classList.add(nuevoEstatus === 'Aprobado' ? 'bg-aprobado' : 'bg-rechazado');
-                    console.log("Guardado: " + idReq);
-                    validarAprobacionTotal()
+
+                    // Notificación elegante tipo Toast
+                    const Toast = Swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 1500,
+                        timerProgressBar: true
+                    });
+
+                    Toast.fire({
+                        icon: 'success',
+                        title: `Documento ${nuevoEstatus}`
+                    });
+
+                    validarAprobacionTotal();
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'No se pudo actualizar el estatus del documento.'
+                    });
                 }
             });
         }
@@ -457,20 +478,57 @@
             }
         }
         function confirmarDictamen(v) {
-            const textoAccion = (v === 'Aprobado') ? "APROBAR" : "RECHAZAR";
+            const esAprobacion = (v === 'Aprobado');
+            const titulo = esAprobacion ? '¿Confirmar Aprobación?' : '¿Confirmar Rechazo?';
+            const texto = esAprobacion
+                ? "Se notificará al alumno que su trámite ha sido aceptado."
+                : "El alumno deberá corregir los documentos señalados.";
+            const colorBtn = esAprobacion ? '#198754' : '#dc3545';
+            const textoBtn = esAprobacion ? 'Sí, Aprobar' : 'Sí, Rechazar';
+
             const observaciones = document.getElementById('modalObservacionesFooter').value.trim();
-            const mensaje = `¿Está seguro de que desea ${textoAccion} este trámite?\n\nEsta acción actualizará el estatus del alumno de forma definitiva.`;
 
-            if (confirm(mensaje)) {
-                document.getElementById('pdfContainer').innerHTML = ""; 
-                desactivarBloqueos(); 
-                document.getElementById('inputEstatus').value = v; 
-
-                const formulario = document.querySelector('#revisarModal form');
-                if (formulario) {
-                    formulario.submit();
-                }
+            // Validación extra: Si es rechazo, las observaciones son obligatorias
+            if (!esAprobacion && observaciones.length < 5) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Observaciones requeridas',
+                    text: 'Por favor, detalle el motivo del rechazo para que el alumno pueda corregirlo.',
+                    confirmButtonColor: '#3085d6'
+                });
+                return;
             }
+
+            Swal.fire({
+                title: titulo,
+                text: texto,
+                icon: esAprobacion ? 'success' : 'warning',
+                showCancelButton: true,
+                confirmButtonColor: colorBtn,
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: textoBtn,
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Animación de carga antes de enviar
+                    Swal.fire({
+                        title: 'Procesando...',
+                        text: 'Actualizando estatus del trámite',
+                        allowOutsideClick: false,
+                        didOpen: () => { Swal.showLoading(); }
+                    });
+
+                    document.getElementById('pdfContainer').innerHTML = "";
+                    desactivarBloqueos();
+                    document.getElementById('inputEstatus').value = v;
+
+                    const formulario = document.querySelector('#revisarModal form');
+                    if (formulario) {
+                        formulario.submit();
+                    }
+                }
+            });
         }
         function validarTextoRechazo() {
             const txt = document.getElementById('modalObservacionesFooter');
