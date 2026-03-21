@@ -1,6 +1,7 @@
 ﻿using System;
 
-namespace Gestion_Usuarios.Models.Tramites
+//TRAMITES
+namespace Gestion_Usuarios.Models
 {
     public class DetalleSolicitudViewModel
     {

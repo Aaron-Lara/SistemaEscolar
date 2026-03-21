@@ -1,4 +1,5 @@
-﻿@{
+﻿@model IEnumerable<Gestion_Usuarios.Models.DetalleSolicitudViewModel>
+@{
     ViewData["Title"] = "Nueva Solicitud";
 }
 
@@ -92,44 +93,45 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+            // Forzamos un timeout de seguridad: si en 5 segundos no carga, quitamos el spinner
+            setTimeout(() => {
+                const loading = document.getElementById("infoAlumnoCargando");
+                if (loading && loading.style.display !== "none") {
+                    console.warn("Carga lenta o fallida. Forzando cierre de spinner.");
+                    loading.innerHTML = `<div class="alert alert-warning">La consulta está tardando más de lo esperado.</div>`;
+                }
+            }, 5000);
+
             fetch('/Tramites/ValidarMatricula')
-                .then(r => r.json())
+                .then(response => {
+                    console.log("Estado de la respuesta HTTP:", response.status);
+                    return response.json();
+                })
                 .then(data => {
-                    console.log("Datos recibidos para procesar:", data);
+                    const loading = document.getElementById("infoAlumnoCargando");
+                    const info = document.getElementById("infoAlumno");
 
                     if (data.success) {
-                        const nombreFinal = data.nombre || data.Nombre || "--";
-                        const matriculaFinal = data.matricula || data.Matricula || "--";
-                        const gradoFinal = data.grado || data.Grado || "9";
-                        const grupoFinal = data.grupo || data.Grupo || "A";
+                        document.getElementById("nombreAlumno").innerText = data.nombre || "--";
+                        document.getElementById("matriculaAlumno").innerText = data.matricula || "--";
+                        document.getElementById("gradoAlumno").innerText = data.grado || "--";
+                        document.getElementById("grupoAlumno").innerText = data.grupo || "--";
 
-                        document.getElementById("nombreAlumno").innerText = nombreFinal;
-                        document.getElementById("matriculaAlumno").innerText = matriculaFinal;
-                        document.getElementById("gradoAlumno").innerText = gradoFinal;
-                        document.getElementById("grupoAlumno").innerText = grupoFinal;
-
-                        const hiddenInput = document.getElementById("hiddenMatricula");
-                        if (hiddenInput) {
-                            hiddenInput.value = matriculaFinal;
+                        if(document.getElementById("hiddenMatricula")) {
+                            document.getElementById("hiddenMatricula").value = data.matricula;
                         }
 
-                        document.getElementById("infoAlumno").style.display = "block";
-                        document.getElementById("infoAlumnoCargando").style.display = "none";
-
-                        console.log("¡Interfaz actualizada con éxito!");
+                        loading.style.display = "none";
+                        info.style.display = "block";
                     } else {
-                        console.error("Error reportado por el servidor:", data.message);
-                        document.getElementById("infoAlumnoCargando").innerHTML =
-                            `<div class="alert alert-danger">${data.message}</div>`;
+                        loading.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
                     }
                 })
-        .catch(error => {
-            Swal.fire({
-                icon: 'warning',
-                title: 'Error de perfil',
-                text: 'No pudimos obtener tus datos académicos. Por favor, reintenta el acceso.',
-                confirmButtonText: 'Cerrar'
-            });
+                .catch(err => {
+                    console.error("Error capturado:", err);
+                    document.getElementById("infoAlumnoCargando").innerHTML =
+                        `<div class="alert alert-danger">Error de conexión al servidor.</div>`;
+                });
         });
 
         function cargarRequisitosDinamicos() {

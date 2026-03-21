@@ -1,4 +1,5 @@
-﻿namespace Gestion_Usuarios.Models.Tramites
+﻿//TRAMITE
+namespace Gestion_Usuarios.Models
 {
     public class TramiteResult
     {

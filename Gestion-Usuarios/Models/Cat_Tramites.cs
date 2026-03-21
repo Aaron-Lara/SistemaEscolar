@@ -1,7 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Gestion_Usuarios.Models.Tramites 
+//TRAMITES
+namespace Gestion_Usuarios.Models 
 {
     [Table("CE_TramitesCategoria", Schema = "dbo")]
     public class Cat_Tramites
